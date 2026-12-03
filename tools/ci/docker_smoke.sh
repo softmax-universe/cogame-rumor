@@ -264,7 +264,7 @@ PY
   used_local_stub=1
   game_env+=(--add-host=host.docker.internal:host-gateway)
   game_env+=(-e "COWORLD_LLM_ENDPOINT=http://host.docker.internal:${stub_port}")
-  game_env+=(-e "COWORLD_LLM_MODEL=anthropic/claude-haiku-4.5")
+  game_env+=(-e "COWORLD_LLM_MODEL=anthropic/claude-haiku-5.5")
   echo "started test-only local HTTP LLM stub on port ${stub_port}"
 fi
 

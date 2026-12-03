@@ -331,7 +331,7 @@ suite "prompts":
 suite "model transport failure":
   test "a dead transport raises ModelDecisionError immediately without fallback":
     putEnv("COWORLD_LLM_ENDPOINT", "http://127.0.0.1:1")
-    putEnv("COWORLD_LLM_MODEL", "anthropic/claude-haiku-4.5")
+    putEnv("COWORLD_LLM_MODEL", "anthropic/claude-haiku-5.5")
     let config = fixture(5, rounds = 3)
     let client = newLlmClient(config)
     delEnv("COWORLD_LLM_ENDPOINT")
