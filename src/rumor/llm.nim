@@ -65,7 +65,7 @@ proc newLlmClient*(config: GameConfig): LlmClient =
   let envModel = getEnv("COWORLD_LLM_MODEL").strip()
   result = LlmClient(
     endpoint: getEnv("COWORLD_LLM_ENDPOINT").strip().strip(chars = {'/'}, leading = false),
-    model: if envModel.len > 0: envModel else: "anthropic/claude-haiku-4.5",
+    model: if envModel.len > 0: envModel else: "anthropic/claude-haiku-5.5",
     maxOutputTokens: config.maxOutputTokens,
     timeoutSeconds: config.llmTimeoutSeconds
   )
