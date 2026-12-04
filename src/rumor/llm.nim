@@ -412,12 +412,15 @@ proc requestFor(client: LlmClient, system, user: string, slot: int):
   result.headers["content-type"] = "application/json"
   result.headers["anthropic-version"] = AnthropicVersion
   result.headers["X-Coworld-Player-Slot"] = $slot
-  result.body = $ %*{
+  var body = %*{
     "model": client.model,
     "max_tokens": client.maxOutputTokens,
     "system": system,
     "messages": [{"role": "user", "content": user}]
   }
+  if client.model == "anthropic/claude-haiku-5.5":
+    body["thinking"] = %*{"type": "disabled"}
+  result.body = $body
 
 proc textOf(response: Response, error: string): string =
   if error.len > 0:
