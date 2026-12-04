@@ -8,7 +8,7 @@ block:
   putEnv("ANTHROPIC_API_KEY", "local-key-must-not-be-used")
   let client = newLlmClient(GameConfig())
   for slot in 0 .. 1:
-    let request = client.requestFor("rules", "private view", slot)
+    let request = client.requestFor("rules", "private view", slot, false)
     doAssert request.url == "http://127.0.0.1:9100/v1/messages"
     doAssert request.headers["X-Coworld-Player-Slot"] == $slot
     let body = parseJson(request.body)
