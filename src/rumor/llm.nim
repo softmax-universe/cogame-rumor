@@ -406,7 +406,7 @@ proc extractJsonObject*(text: string): JsonNode =
     raise newException(RumorError, "response JSON must be an object: " &
       errorHead(text, 160).replace("\n", " "))
 
-proc requestFor(client: LlmClient, system, user: string, slot: int):
+proc requestFor(client: LlmClient, system, user: string, slot: int, ballot: bool):
     tuple[url: string, headers: HttpHeaders, body: string] =
   result.url = client.endpoint & "/v1/messages"
   result.headers["content-type"] = "application/json"
@@ -420,6 +420,18 @@ proc requestFor(client: LlmClient, system, user: string, slot: int):
   }
   if client.model == "anthropic/claude-haiku-5.5":
     body["thinking"] = %*{"type": "disabled"}
+    let percent = %*{"type": "integer", "minimum": 0, "maximum": 100}
+    let schema = if ballot:
+      %*{"type": "object", "additionalProperties": false, "required": ["vote"],
+        "properties": {"vote": {"type": "string", "enum": ["A", "B"]}, "belief": percent,
+          "reason": {"type": "string"}, "notes": {"type": "string"}}}
+    else:
+      %*{"type": "object", "additionalProperties": false,
+        "required": ["claim", "confidence", "belief", "message"],
+        "properties": {"claim": {"type": "string", "enum": ["A", "B", "none"]},
+          "confidence": percent, "belief": percent, "message": {"type": "string"},
+          "notes": {"type": "string"}}}
+    body["output_config"] = %*{"format": {"type": "json_schema", "schema": schema}}
   result.body = $body
 
 proc textOf(response: Response, error: string): string =
@@ -562,7 +574,7 @@ proc decideAll*(
   for index in open:
     let seat = seats[index]
     let user = sim.userPrompt(seat, prompts[seat])
-    let request = client.requestFor(systemPrompt(sim, seat), user, seat)
+    let request = client.requestFor(systemPrompt(sim, seat), user, seat, ballot)
     batch.post(request.url, request.headers, request.body, $index)
   let responses = client.curl.makeRequests(batch, client.timeoutSeconds)
   for position, index in open:
